@@ -28,6 +28,8 @@
       --text-badge: #1d4ed8;
       --bg-rot-badge: #fef3c7;
       --text-rot-badge: #b45309;
+      --bg-success-soft: #dcfce7;
+      --text-success: #15803d;
       --bg-danger-soft: #fee2e2;
       --bg-danger-input: #fef2f2;
       --text-danger: #dc2626;
@@ -57,6 +59,8 @@
       --text-badge: #93c5fd;
       --bg-rot-badge: rgba(245, 158, 11, 0.2);
       --text-rot-badge: #fbbf24;
+      --bg-success-soft: rgba(34, 197, 94, 0.18);
+      --text-success: #4ade80;
       --bg-danger-soft: rgba(220, 38, 38, 0.2);
       --bg-danger-input: rgba(220, 38, 38, 0.12);
       --text-danger: #f87171;
@@ -80,7 +84,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg-page);
       color: var(--text-main);
-      max-width: 600px;
+      max-width: 620px;
       margin: 40px auto;
       padding: 0 16px;
       transition: background 0.2s ease, color 0.2s ease;
@@ -137,12 +141,155 @@
     }
     .dropzone p { margin: 0; font-size: 15px; font-weight: 500; color: var(--text-secondary); }
     .dropzone span { display: block; margin-top: 4px; font-size: 12px; color: var(--text-dim); }
-    .helper-tip {
+
+    /* Toolbar Utama, Jumlah File & Tombol Undo/Redo */
+    .list-toolbar {
       display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin: 16px 0 10px;
+      flex-wrap: wrap;
+    }
+    .helper-tip {
+      margin: 0;
       font-size: 12px;
       color: var(--text-dim);
+      flex: 1;
+      min-width: 160px;
     }
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .history-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .history-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      height: 30px;
+      padding: 0 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .history-btn + .history-btn {
+      border-left: 1px solid var(--border-input);
+    }
+    .history-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--accent);
+    }
+    .history-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .file-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-input);
+      color: var(--text-secondary);
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .file-count-pill svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .arrange-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-accent-soft);
+      border: 1px solid var(--accent-ring);
+      color: var(--text-badge);
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .arrange-all-btn:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .arrange-all-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Banner Mode Susun Lintas File Aktif */
+    .custom-order-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-accent-soft);
+      border: 1px solid var(--accent-ring);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      flex-wrap: wrap;
+    }
+    .custom-order-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text-badge);
+    }
+    .custom-order-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .banner-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-input);
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .banner-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .banner-btn.danger:hover {
+      border-color: var(--border-danger);
+      color: var(--text-danger);
+      background: var(--bg-danger-soft);
+    }
+
     #fileList {
       list-style: none;
       padding: 0;
@@ -343,15 +490,66 @@
       outline: none;
       border-color: var(--accent);
     }
-    .zip-option {
+
+    /* Estimasi Ukuran & Kompres Cerdas */
+    .size-estimate-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-main);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .size-estimate-top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+    .size-estimate-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .size-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-success-soft);
+      color: var(--text-success);
+    }
+    .size-pill.warn {
+      background: var(--bg-rot-badge);
+      color: var(--text-rot-badge);
+    }
+    .size-pill.compressed {
+      background: var(--bg-badge);
+      color: var(--text-badge);
+    }
+    .size-estimate-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+
+    .option-card {
       margin-top: 10px;
       padding: 9px 12px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-main);
       border-radius: 8px;
+    }
+    .zip-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 13px;
       color: var(--text-secondary);
       cursor: pointer;
@@ -362,7 +560,92 @@
       height: 16px;
       accent-color: var(--accent);
       cursor: pointer;
+      flex-shrink: 0;
     }
+    .compress-settings {
+      display: none;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border-main);
+      flex-direction: column;
+      gap: 8px;
+    }
+    .compress-settings.open {
+      display: flex;
+    }
+    .compress-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .preset-choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-input);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .preset-choice:hover {
+      border-color: var(--accent);
+    }
+    .preset-choice.active {
+      border-color: var(--accent);
+      background: var(--bg-accent-soft);
+    }
+    .preset-choice input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .preset-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .preset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .preset-choice strong {
+      font-size: 12px;
+      color: var(--text-main);
+    }
+    .preset-size-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-success-soft);
+      color: var(--text-success);
+      white-space: nowrap;
+    }
+    .preset-size-badge.warn {
+      background: var(--bg-rot-badge);
+      color: var(--text-rot-badge);
+    }
+    .preset-choice small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .compress-note {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin: 0;
+    }
+
     .merge-btn {
       width: 100%;
       padding: 12px;
@@ -385,7 +668,7 @@
       color: var(--text-muted);
     }
 
-    /* Modal Pilih Halaman dengan Preview & Rotate */
+    /* Modal Umum (Pilih Halaman & Susun Semua Halaman) */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -402,7 +685,7 @@
       color: var(--text-main);
       border: 1px solid var(--border-main);
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
       border-radius: 14px;
       padding: 22px;
       box-shadow: var(--shadow-modal);
@@ -448,8 +731,39 @@
       font-weight: 500;
       cursor: pointer;
     }
-    .quick-btn:hover { background: var(--bg-hover); }
-    .quick-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .quick-btn:hover:not(:disabled) { background: var(--bg-hover); }
+    .quick-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .modal-history-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .modal-history-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      width: 28px;
+      height: 26px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .modal-history-btn + .modal-history-btn {
+      border-left: 1px solid var(--border-input);
+    }
+    .modal-history-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--accent);
+    }
+    .modal-history-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
     .modal-hint {
       margin-left: auto;
       font-size: 11px;
@@ -460,7 +774,7 @@
     }
     .page-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
       gap: 12px;
       overflow-y: auto;
       padding: 10px;
@@ -483,6 +797,12 @@
       flex-direction: column;
       align-items: center;
     }
+    .page-card.draggable-card {
+      cursor: grab;
+    }
+    .page-card.draggable-card:active {
+      cursor: grabbing;
+    }
     .page-card:hover {
       border-color: var(--accent-ring);
       transform: translateY(-2px);
@@ -493,7 +813,7 @@
       background: var(--bg-accent-soft);
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
     }
-    .page-card:not(.selected) .thumb-box img {
+    .page-card:not(.selected):not(.unified-card) .thumb-box img {
       opacity: 0.55;
       filter: grayscale(35%);
     }
@@ -514,6 +834,7 @@
       object-fit: contain;
       background: #ffffff;
       display: block;
+      pointer-events: none;
     }
     .thumb-placeholder {
       font-size: 11px;
@@ -567,6 +888,14 @@
     }
     .zoom-btn { left: 12px; }
     .rotate-btn { left: 40px; }
+    .card-remove-btn {
+      right: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .card-remove-btn:hover {
+      background: #dc2626;
+    }
     .page-label {
       margin-top: 7px;
       font-size: 12px;
@@ -575,6 +904,8 @@
       display: flex;
       align-items: center;
       gap: 5px;
+      width: 100%;
+      justify-content: center;
     }
     .page-card.selected .page-label {
       color: var(--text-badge);
@@ -586,7 +917,66 @@
       border-radius: 4px;
       background: var(--bg-rot-badge);
       color: var(--text-rot-badge);
+      flex-shrink: 0;
     }
+
+    /* Info khusus kartu di Grid Susun Semua Halaman */
+    .unified-meta {
+      margin-top: 7px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .unified-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .unified-pos-input {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      width: 30px;
+      height: 20px;
+      border: none;
+      border-radius: 5px;
+      text-align: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      -moz-appearance: textfield;
+    }
+    .unified-pos-input::-webkit-outer-spin-button,
+    .unified-pos-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .unified-pos-input:focus {
+      outline: 2px solid var(--accent-ring);
+      background: var(--accent-hover);
+      cursor: text;
+    }
+    .file-source-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 99px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .unified-file-caption {
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
     .modal-footer {
       display: flex;
       align-items: center;
@@ -715,6 +1105,12 @@
       background: #ffffff;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     }
+
+    @media (max-width: 520px) {
+      .compress-presets {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -733,26 +1129,123 @@
     </div>
     <input type="file" id="pdfInput" accept="application/pdf" multiple hidden />
 
-    <p class="helper-tip" id="helperTip">
-      Tip: Geser baris untuk atur urutan file, atau klik <strong>Pilih Hal.</strong> untuk pratinjau & putar halaman.
-    </p>
+    <div class="list-toolbar" id="listToolbar">
+      <p class="helper-tip" id="helperTip">
+        Geser baris untuk atur urutan file, atau klik <strong>Susun Semua Halaman</strong>.
+      </p>
+      <div class="toolbar-actions">
+        <div class="history-group">
+          <button type="button" class="history-btn" id="mainUndoBtn" onclick="undoMain()" title="Undo (Ctrl+Z)" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5"></path>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+            </svg>
+            <span>Undo</span>
+          </button>
+          <button type="button" class="history-btn" id="mainRedoBtn" onclick="redoMain()" title="Redo (Ctrl+Y)" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 14 5-5-5-5"></path>
+              <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path>
+            </svg>
+            <span>Redo</span>
+          </button>
+        </div>
+
+        <span class="file-count-pill" id="fileCountPill" title="Total file PDF yang ditambahkan">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span id="fileCountText">0 File</span>
+        </span>
+
+        <button type="button" class="arrange-all-btn" id="arrangeAllBtn" onclick="openUnifiedModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span id="arrangeAllLabel">Susun Semua Halaman</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="custom-order-banner" id="customOrderBanner">
+      <div class="custom-order-info">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        <span id="customOrderText">Urutan halaman lintas file aktif</span>
+      </div>
+      <div class="custom-order-actions">
+        <button type="button" class="banner-btn" onclick="openUnifiedModal()">Edit Susunan</button>
+        <button type="button" class="banner-btn danger" onclick="clearCustomPageOrder()">Reset</button>
+      </div>
+    </div>
+
     <ul id="fileList"></ul>
 
     <div class="output-group" id="outputGroup">
       <label for="outputName">Nama file hasil:</label>
       <input type="text" id="outputName" value="hasil-merge" placeholder="hasil-merge" />
 
-      <label class="zip-option">
-        <input type="checkbox" id="zipCheckbox" onchange="updateButtonLabel()" />
-        <span>Masukkan hasil PDF ke dalam arsip <strong>.ZIP</strong></span>
-      </label>
+      <div class="size-estimate-box" id="sizeEstimateBox">
+        <div class="size-estimate-top">
+          <span class="size-estimate-label">Perkiraan ukuran hasil:</span>
+          <span class="size-pill" id="sizeEstimatePill">~0 KB</span>
+        </div>
+        <div class="size-estimate-sub" id="sizeEstimateSub">Berdasarkan halaman yang dipilih.</div>
+      </div>
+
+      <div class="option-card">
+        <label class="zip-option">
+          <input type="checkbox" id="compressCheckbox" onchange="onCompressOptionChange()" />
+          <span>Kompres ringan <strong>(kecilkan gambar tanpa perbesar teks)</strong></span>
+        </label>
+        <div class="compress-settings" id="compressSettings">
+          <div class="compress-presets">
+            <label class="preset-choice active" id="presetCardJernih">
+              <input type="radio" name="compressLevel" value="jernih" checked onchange="updateSizeEstimate()" />
+              <div class="preset-body">
+                <div class="preset-top">
+                  <strong>Jernih (130 DPI)</strong>
+                  <span class="preset-size-badge" id="estJernihBadge">Menghitung...</span>
+                </div>
+                <small>Kompresi ringan, teks & detail tetap tajam</small>
+              </div>
+            </label>
+            <label class="preset-choice" id="presetCardRingkas">
+              <input type="radio" name="compressLevel" value="ringkas" onchange="updateSizeEstimate()" />
+              <div class="preset-body">
+                <div class="preset-top">
+                  <strong>Ringkas (96 DPI)</strong>
+                  <span class="preset-size-badge" id="estRingkasBadge">Menghitung...</span>
+                </div>
+                <small>Kompresi lebih kuat, ukuran file paling kecil</small>
+              </div>
+            </label>
+          </div>
+          <p class="compress-note">Hanya mengompres gambar berat; halaman teks vektor yang sudah ringan dipertahankan agar ukuran tidak membengkak.</p>
+        </div>
+      </div>
+
+      <div class="option-card">
+        <label class="zip-option">
+          <input type="checkbox" id="zipCheckbox" onchange="updateButtonLabel()" />
+          <span>Masukkan hasil PDF ke dalam arsip <strong>.ZIP</strong></span>
+        </label>
+      </div>
     </div>
 
     <button class="merge-btn" id="mergeBtn" onclick="mergePDFs()">Gabungkan & Download PDF</button>
     <p id="status"></p>
   </div>
 
-  <!-- Modal Pilih Halaman dengan Preview & Rotate -->
+  <!-- Modal Pilih Halaman Per File -->
   <div class="modal-backdrop" id="pageModal" onclick="if(event.target === this) closePageModal()">
     <div class="modal">
       <div class="modal-header">
@@ -764,6 +1257,21 @@
       </div>
 
       <div class="quick-actions">
+        <div class="modal-history-group">
+          <button type="button" class="modal-history-btn" id="pageModalUndoBtn" onclick="undoPageModal()" title="Undo (Ctrl+Z)" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5"></path>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+            </svg>
+          </button>
+          <button type="button" class="modal-history-btn" id="pageModalRedoBtn" onclick="redoPageModal()" title="Redo (Ctrl+Y)" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 14 5-5-5-5"></path>
+              <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path>
+            </svg>
+          </button>
+        </div>
+
         <button type="button" class="quick-btn" onclick="modalQuickSelect('all')">Pilih Semua</button>
         <button type="button" class="quick-btn" onclick="modalQuickSelect('none')">Kosongkan</button>
         <button type="button" class="quick-btn" onclick="modalQuickSelect('odd')">Ganjil</button>
@@ -802,7 +1310,58 @@
     </div>
   </div>
 
-  <!-- Overlay Perbesar Halaman -->
+  <!-- Modal Susun Semua Halaman Lintas File -->
+  <div class="modal-backdrop" id="unifiedModal" onclick="if(event.target === this) closeUnifiedModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Susun Semua Halaman Lintas File</h3>
+          <p class="modal-sub" id="unifiedSub">Geser kartu untuk mengatur urutan halaman gabungan dari seluruh file.</p>
+        </div>
+        <button class="delete-btn" onclick="closeUnifiedModal()" title="Tutup">×</button>
+      </div>
+
+      <div class="quick-actions">
+        <div class="modal-history-group">
+          <button type="button" class="modal-history-btn" id="unifiedUndoBtn" onclick="undoUnified()" title="Undo (Ctrl+Z)" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5"></path>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+            </svg>
+          </button>
+          <button type="button" class="modal-history-btn" id="unifiedRedoBtn" onclick="redoUnified()" title="Redo (Ctrl+Y)" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 14 5-5-5-5"></path>
+              <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="quick-btn" onclick="rotateAllUnifiedPages()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          Putar Semua +90°
+        </button>
+        <button type="button" class="quick-btn" onclick="reverseUnifiedPages()">Balik Urutan</button>
+        <button type="button" class="quick-btn" onclick="resetUnifiedToDefault()">Reset Urutan File</button>
+        <span class="modal-hint">Geser kartu atau ketik nomor posisi</span>
+      </div>
+
+      <div class="page-grid" id="unifiedGrid"></div>
+
+      <div class="modal-footer">
+        <span class="modal-count" id="unifiedCount">0 halaman</span>
+        <div class="modal-btns">
+          <button type="button" class="btn-secondary" onclick="closeUnifiedModal()">Batal</button>
+          <button type="button" class="btn-primary" id="saveUnifiedBtn" onclick="saveUnifiedModal()">Simpan Susunan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay Perbesar Halaman (Anti-Stretch) -->
   <div class="zoom-backdrop" id="zoomModal" onclick="if(event.target === this) closeZoomModal()">
     <div class="zoom-box">
       <div class="zoom-top">
@@ -860,6 +1419,36 @@
       </svg>
     `;
 
+    const FILE_PILL_COLORS = [
+      { bg: 'rgba(37, 99, 235, 0.14)', color: '#2563eb' },
+      { bg: 'rgba(5, 150, 105, 0.14)', color: '#059669' },
+      { bg: 'rgba(124, 58, 237, 0.14)', color: '#7c3aed' },
+      { bg: 'rgba(217, 119, 6, 0.15)', color: '#d97706' },
+      { bg: 'rgba(225, 29, 72, 0.14)', color: '#e11d48' },
+      { bg: 'rgba(8, 145, 178, 0.14)', color: '#0891b2' }
+    ];
+
+    const COMPRESS_PRESETS = {
+      jernih: {
+        label: 'Jernih',
+        dpi: 130,
+        quality: 0.72,
+        maxDimension: 1650,
+        maxImageDim: 1350
+      },
+      ringkas: {
+        label: 'Ringkas',
+        dpi: 96,
+        quality: 0.54,
+        maxDimension: 1200,
+        maxImageDim: 950
+      }
+    };
+
+    const PORTAL_LIMIT_BYTES = 2 * 1024 * 1024; // 2 MB
+    const RASTER_CHECK_THRESHOLD = 32 * 1024; // 32 KB per halaman
+    const MAX_HISTORY = 50;
+
     function updateThemeButton() {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       const btn = document.getElementById('themeToggleBtn');
@@ -878,31 +1467,628 @@
 
     updateThemeButton();
 
+    const fileRegistry = new Map();
+
     let selectedFiles = [];
+    let customPageOrder = null;
+
+    // History Stack Layar Utama
+    const mainHistory = { past: [], future: [] };
+    let pendingRangeSnapshot = null;
+
+    // State & History Modal Per-File
     let activeModalIndex = null;
     let modalSelectedSet = new Set();
     let modalRotations = {};
-    let activeZoomPageIndex = null;
-    let activeZoomScale = 1;
     let activePdfJsDoc = null;
     let thumbObserver = null;
+    const pageModalHistory = { past: [], future: [] };
+
+    // State & History Modal Susun Semua Halaman
+    let unifiedDraftOrder = [];
+    let unifiedSortable = null;
+    let unifiedObserver = null;
+    let pdfJsDocCache = new Map();
+    const unifiedHistory = { past: [], future: [] };
+
+    // State Zoom Modal
+    let activeZoomContext = null;
+    let activeZoomScale = 1;
 
     const pdfInput = document.getElementById('pdfInput');
     const dropzone = document.getElementById('dropzone');
     const fileList = document.getElementById('fileList');
-    const helperTip = document.getElementById('helperTip');
+    const listToolbar = document.getElementById('listToolbar');
     const outputGroup = document.getElementById('outputGroup');
+    const compressCheckbox = document.getElementById('compressCheckbox');
+    const compressSettings = document.getElementById('compressSettings');
     const zipCheckbox = document.getElementById('zipCheckbox');
     const mergeBtn = document.getElementById('mergeBtn');
     const statusEl = document.getElementById('status');
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (document.getElementById('zoomModal').classList.contains('open')) {
-          closeZoomModal();
-        } else if (document.getElementById('pageModal').classList.contains('open')) {
-          closePageModal();
+    /* ==========================================
+       KOMPRESI CERDAS (GAMBAR TERTANAM + ANTI-BENGKAK)
+       ========================================== */
+    function getSelectedCompressKey() {
+      const checked = document.querySelector('input[name="compressLevel"]:checked');
+      return checked && COMPRESS_PRESETS[checked.value] ? checked.value : 'jernih';
+    }
+
+    function getSelectedCompressPreset() {
+      return COMPRESS_PRESETS[getSelectedCompressKey()];
+    }
+
+    function onCompressOptionChange() {
+      compressSettings.classList.toggle('open', compressCheckbox.checked);
+      updateSizeEstimate();
+    }
+
+    function canvasToBlob(canvas, quality) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+      });
+    }
+
+    function canvasToJpegBytes(canvas, quality) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            reject(new Error('Gagal mengonversi halaman terkompresi.'));
+            return;
+          }
+          const buf = await blob.arrayBuffer();
+          resolve(new Uint8Array(buf));
+        }, 'image/jpeg', quality);
+      });
+    }
+
+    async function recompressJpegBytes(jpegBytes, preset) {
+      try {
+        const blob = new Blob([jpegBytes], { type: 'image/jpeg' });
+        const bitmap = await createImageBitmap(blob);
+        const origW = bitmap.width;
+        const origH = bitmap.height;
+
+        const longestSide = Math.max(origW, origH);
+        const scale = longestSide > preset.maxImageDim
+          ? preset.maxImageDim / longestSide
+          : 1;
+
+        const targetW = Math.max(1, Math.round(origW * scale));
+        const targetH = Math.max(1, Math.round(origH * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+        bitmap.close();
+
+        const newBlob = await canvasToBlob(canvas, preset.quality);
+        if (!newBlob) return null;
+        const buf = await newBlob.arrayBuffer();
+        return {
+          bytes: new Uint8Array(buf),
+          width: targetW,
+          height: targetH
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function getEligibleJpegImageStreams(pdfDoc) {
+      const { PDFName, PDFRawStream, PDFArray } = PDFLib;
+      const results = [];
+
+      for (const [, obj] of pdfDoc.context.enumerateIndirectObjects()) {
+        if (!(obj instanceof PDFRawStream)) continue;
+        const dict = obj.dict;
+        if (dict.get(PDFName.of('Subtype')) !== PDFName.of('Image')) continue;
+        if (dict.get(PDFName.of('SMask')) || dict.get(PDFName.of('Mask')) || dict.get(PDFName.of('Decode'))) {
+          continue;
         }
+        const cs = dict.get(PDFName.of('ColorSpace'));
+        if (cs === PDFName.of('DeviceCMYK')) continue;
+
+        const filter = dict.get(PDFName.of('Filter'));
+        const isJpeg =
+          filter === PDFName.of('DCTDecode') ||
+          (filter instanceof PDFArray && filter.size() === 1 && filter.get(0) === PDFName.of('DCTDecode'));
+        if (!isJpeg) continue;
+
+        const origBytes = obj.contents;
+        if (!origBytes || origBytes.byteLength < 8 * 1024) continue;
+        results.push(obj);
+      }
+      return results;
+    }
+
+    async function recompressEmbeddedImagesInDoc(pdfDoc, preset) {
+      const { PDFName, PDFNumber } = PDFLib;
+      const streams = getEligibleJpegImageStreams(pdfDoc);
+      let savedBytes = 0;
+
+      for (const obj of streams) {
+        const origBytes = obj.contents;
+        const result = await recompressJpegBytes(origBytes, preset);
+        if (result && result.bytes.byteLength < origBytes.byteLength * 0.94) {
+          savedBytes += (origBytes.byteLength - result.bytes.byteLength);
+          const dict = obj.dict;
+          obj.contents = result.bytes;
+          dict.set(PDFName.of('Width'), PDFNumber.of(result.width));
+          dict.set(PDFName.of('Height'), PDFNumber.of(result.height));
+          dict.set(PDFName.of('Length'), PDFNumber.of(result.bytes.byteLength));
+          dict.set(PDFName.of('BitsPerComponent'), PDFNumber.of(8));
+          dict.set(PDFName.of('ColorSpace'), PDFName.of('DeviceRGB'));
+          dict.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
+          dict.delete(PDFName.of('DecodeParms'));
+        }
+      }
+
+      return savedBytes;
+    }
+
+    async function renderPageToCompressedJpeg(pdfJsDoc, pageIndex, extraRotation, preset) {
+      const page = await pdfJsDoc.getPage(pageIndex + 1);
+      const totalRotation = ((page.rotate || 0) + (extraRotation || 0)) % 360;
+      const unscaledViewport = page.getViewport({ scale: 1, rotation: totalRotation });
+
+      let renderScale = preset.dpi / 72;
+      const longestPt = Math.max(unscaledViewport.width, unscaledViewport.height);
+      if (longestPt * renderScale > preset.maxDimension) {
+        renderScale = preset.maxDimension / longestPt;
+      }
+
+      const renderViewport = page.getViewport({ scale: renderScale, rotation: totalRotation });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(renderViewport.width));
+      canvas.height = Math.max(1, Math.floor(renderViewport.height));
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+      const jpgBytes = await canvasToJpegBytes(canvas, preset.quality);
+      return {
+        jpgBytes,
+        widthPt: unscaledViewport.width,
+        heightPt: unscaledViewport.height
+      };
+    }
+
+    async function measureSingleVectorPageBytes(srcPdf, pageIndex) {
+      const { PDFDocument } = PDFLib;
+      const probeDoc = await PDFDocument.create();
+      const [copied] = await probeDoc.copyPages(srcPdf, [pageIndex]);
+      probeDoc.addPage(copied);
+      const saved = await probeDoc.save();
+      return Math.max(1024, saved.byteLength - 1800);
+    }
+
+    async function measureFileCompressionSamples(item) {
+      if (!item || item.isSampling || item.sampleAvgBytes) return;
+      item.isSampling = true;
+      updateSizeEstimate();
+
+      let pdfJsDoc = null;
+      try {
+        const { PDFDocument } = PDFLib;
+        const srcPdf = await PDFDocument.load(item.bytes);
+        const total = item.totalPages;
+        const rawPerPage = item.size / Math.max(1, total);
+
+        // 1. Cek potensi kompresi gambar JPEG tertanam di dalam PDF
+        const jpegStreams = getEligibleJpegImageStreams(srcPdf);
+        let estSavedRatioJernih = 0;
+        let estSavedRatioRingkas = 0;
+
+        if (jpegStreams.length > 0) {
+          const sortedStreams = [...jpegStreams].sort((a, b) => b.contents.byteLength - a.contents.byteLength);
+          const topSample = sortedStreams.slice(0, 4);
+          let sampleOrigTotal = 0;
+          let sampleJernihTotal = 0;
+          let sampleRingkasTotal = 0;
+
+          for (const stream of topSample) {
+            const origLen = stream.contents.byteLength;
+            sampleOrigTotal += origLen;
+            const resJ = await recompressJpegBytes(stream.contents, COMPRESS_PRESETS.jernih);
+            const resR = await recompressJpegBytes(stream.contents, COMPRESS_PRESETS.ringkas);
+            sampleJernihTotal += (resJ && resJ.bytes.byteLength < origLen * 0.94) ? resJ.bytes.byteLength : origLen;
+            sampleRingkasTotal += (resR && resR.bytes.byteLength < origLen * 0.94) ? resR.bytes.byteLength : origLen;
+          }
+
+          const allJpegTotal = jpegStreams.reduce((acc, s) => acc + s.contents.byteLength, 0);
+          const jernihSavedTotal = allJpegTotal * ((sampleOrigTotal - sampleJernihTotal) / Math.max(1, sampleOrigTotal));
+          const ringkasSavedTotal = allJpegTotal * ((sampleOrigTotal - sampleRingkasTotal) / Math.max(1, sampleOrigTotal));
+
+          estSavedRatioJernih = Math.min(0.85, jernihSavedTotal / Math.max(1, item.size));
+          estSavedRatioRingkas = Math.min(0.90, ringkasSavedTotal / Math.max(1, item.size));
+        }
+
+        // 2. Uji sampel 3 halaman untuk melihat apakah render halaman lebih kecil atau tidak
+        const sampleIndices = [...new Set([
+          0,
+          Math.floor((total - 1) / 2),
+          total - 1
+        ])];
+
+        if (window.pdfjsLib) {
+          const loadingTask = pdfjsLib.getDocument({ data: item.bytes.slice(0) });
+          pdfJsDoc = await loadingTask.promise;
+        }
+
+        let sumJernih = 0;
+        let sumRingkas = 0;
+
+        for (const pageIdx of sampleIndices) {
+          const origPageBytes = await measureSingleVectorPageBytes(srcPdf, pageIdx);
+          const afterImgJernih = origPageBytes * (1 - estSavedRatioJernih);
+          const afterImgRingkas = origPageBytes * (1 - estSavedRatioRingkas);
+
+          if (pdfJsDoc && Math.max(afterImgJernih, afterImgRingkas) > RASTER_CHECK_THRESHOLD) {
+            const renJ = await renderPageToCompressedJpeg(pdfJsDoc, pageIdx, 0, COMPRESS_PRESETS.jernih);
+            const renR = await renderPageToCompressedJpeg(pdfJsDoc, pageIdx, 0, COMPRESS_PRESETS.ringkas);
+
+            sumJernih += Math.min(afterImgJernih, renJ.jpgBytes.byteLength + 1200);
+            sumRingkas += Math.min(afterImgRingkas, renR.jpgBytes.byteLength + 1200);
+          } else {
+            sumJernih += afterImgJernih;
+            sumRingkas += afterImgRingkas;
+          }
+        }
+
+        item.sampleAvgBytes = {
+          jernih: Math.min(rawPerPage, sumJernih / sampleIndices.length),
+          ringkas: Math.min(rawPerPage, sumRingkas / sampleIndices.length)
+        };
+      } catch (err) {
+        const fallbackRaw = item.size / Math.max(1, item.totalPages);
+        item.sampleAvgBytes = {
+          jernih: fallbackRaw,
+          ringkas: fallbackRaw
+        };
+      } finally {
+        item.isSampling = false;
+        if (pdfJsDoc) {
+          try { await pdfJsDoc.destroy(); } catch (_) {}
+        }
+        updateSizeEstimate();
+      }
+    }
+
+    function calculateEstimatedSizes() {
+      let pageCount = 0;
+      let rawBytes = 0;
+      let jernihBytes = 0;
+      let ringkasBytes = 0;
+      let isSampling = false;
+
+      const pageCountsByFile = new Map();
+
+      if (customPageOrder) {
+        for (const entry of customPageOrder) {
+          pageCountsByFile.set(entry.fileId, (pageCountsByFile.get(entry.fileId) || 0) + 1);
+        }
+      } else {
+        for (const item of selectedFiles) {
+          const parsed = parsePageRanges(item.pageRange, item.totalPages);
+          const count = parsed.valid ? parsed.indices.length : item.totalPages;
+          pageCountsByFile.set(item.id, count);
+        }
+      }
+
+      for (const item of selectedFiles) {
+        const count = pageCountsByFile.get(item.id) || 0;
+        if (count <= 0) continue;
+
+        if (item.isSampling) isSampling = true;
+        pageCount += count;
+
+        const avgRaw = item.size / Math.max(1, item.totalPages);
+        rawBytes += avgRaw * count;
+
+        const avgJernih = item.sampleAvgBytes ? item.sampleAvgBytes.jernih : avgRaw;
+        const avgRingkas = item.sampleAvgBytes ? item.sampleAvgBytes.ringkas : avgRaw;
+
+        jernihBytes += avgJernih * count;
+        ringkasBytes += avgRingkas * count;
+      }
+
+      if (pageCount > 0) {
+        rawBytes += 4 * 1024;
+        jernihBytes = Math.min(rawBytes, jernihBytes + 4 * 1024);
+        ringkasBytes = Math.min(jernihBytes, ringkasBytes + 4 * 1024);
+      }
+
+      return {
+        pageCount,
+        isSampling,
+        rawBytes: Math.round(rawBytes),
+        jernihBytes: Math.round(jernihBytes),
+        ringkasBytes: Math.round(ringkasBytes)
+      };
+    }
+
+    function updateSizeEstimate() {
+      if (selectedFiles.length === 0) return;
+
+      const pillEl = document.getElementById('sizeEstimatePill');
+      const subEl = document.getElementById('sizeEstimateSub');
+      const estJernihBadge = document.getElementById('estJernihBadge');
+      const estRingkasBadge = document.getElementById('estRingkasBadge');
+      const cardJernih = document.getElementById('presetCardJernih');
+      const cardRingkas = document.getElementById('presetCardRingkas');
+
+      const selectedKey = getSelectedCompressKey();
+      cardJernih.classList.toggle('active', selectedKey === 'jernih');
+      cardRingkas.classList.toggle('active', selectedKey === 'ringkas');
+
+      const { pageCount, isSampling, rawBytes, jernihBytes, ringkasBytes } = calculateEstimatedSizes();
+
+      if (pageCount === 0) {
+        estJernihBadge.className = 'preset-size-badge';
+        estJernihBadge.textContent = '~0 KB';
+        estRingkasBadge.className = 'preset-size-badge';
+        estRingkasBadge.textContent = '~0 KB';
+
+        pillEl.className = 'size-pill warn';
+        pillEl.textContent = '0 halaman';
+        subEl.textContent = 'Pilih minimal 1 halaman untuk digabung.';
+        return;
+      }
+
+      if (isSampling) {
+        estJernihBadge.className = 'preset-size-badge';
+        estJernihBadge.textContent = 'Menghitung...';
+        estRingkasBadge.className = 'preset-size-badge';
+        estRingkasBadge.textContent = 'Menghitung...';
+      } else {
+        estJernihBadge.className = jernihBytes > PORTAL_LIMIT_BYTES ? 'preset-size-badge warn' : 'preset-size-badge';
+        estJernihBadge.textContent = `~${formatSize(jernihBytes)}`;
+
+        estRingkasBadge.className = ringkasBytes > PORTAL_LIMIT_BYTES ? 'preset-size-badge warn' : 'preset-size-badge';
+        estRingkasBadge.textContent = `~${formatSize(ringkasBytes)}`;
+      }
+
+      const isCompress = compressCheckbox.checked;
+      const preset = getSelectedCompressPreset();
+      const activeCompressedBytes = selectedKey === 'ringkas' ? ringkasBytes : jernihBytes;
+
+      if (isCompress) {
+        if (isSampling) {
+          pillEl.className = 'size-pill compressed';
+          pillEl.textContent = 'Menganalisis PDF...';
+          subEl.textContent = `Memeriksa objek gambar & halaman vektor (${pageCount} hal.)...`;
+          return;
+        }
+
+        pillEl.className = activeCompressedBytes > PORTAL_LIMIT_BYTES ? 'size-pill warn' : 'size-pill compressed';
+        pillEl.textContent = `~${formatSize(activeCompressedBytes)}`;
+
+        const savedBytes = rawBytes - activeCompressedBytes;
+        const savedPct = rawBytes > 0 ? Math.round((savedBytes / rawBytes) * 100) : 0;
+
+        if (savedPct >= 3) {
+          subEl.textContent = `Mode ${preset.label} • ${preset.dpi} DPI (${pageCount} hal.) • diperkirakan hemat ~${savedPct}% dari ukuran asli (~${formatSize(rawBytes)}).`;
+        } else {
+          subEl.textContent = `Dokumen berbasis teks vektor sudah padat (~${formatSize(rawBytes)} untuk ${pageCount} hal.) • tidak ada gambar besar untuk dikompres lebih jauh.`;
+        }
+      } else {
+        const overLimit = rawBytes > PORTAL_LIMIT_BYTES;
+        pillEl.className = overLimit ? 'size-pill warn' : 'size-pill';
+        pillEl.textContent = `~${formatSize(rawBytes)}`;
+        subEl.textContent = overLimit
+          ? `Melebihi 2 MB (${pageCount} hal.) • centang "Kompres cerdas" di bawah atau bagi rentang halaman.`
+          : `Ukuran asli tanpa ubah kualitas (${pageCount} halaman terpilih).`;
+      }
+    }
+
+    /* ==========================================
+       SISTEM RIWAYAT UNDO & REDO
+       ========================================== */
+    function captureMainSnapshot() {
+      return {
+        files: selectedFiles.map(f => ({
+          id: f.id,
+          pageRange: f.pageRange,
+          rotations: { ...(f.rotations || {}) }
+        })),
+        customPageOrder: customPageOrder
+          ? customPageOrder.map(e => ({ ...e }))
+          : null
+      };
+    }
+
+    function restoreMainSnapshot(snap) {
+      selectedFiles = snap.files
+        .map(entry => {
+          const base = fileRegistry.get(entry.id);
+          if (!base) return null;
+          base.pageRange = entry.pageRange;
+          base.rotations = { ...(entry.rotations || {}) };
+          return base;
+        })
+        .filter(Boolean);
+
+      customPageOrder = snap.customPageOrder
+        ? snap.customPageOrder.map(e => ({ ...e }))
+        : null;
+    }
+
+    function pushMainHistory(customBeforeSnap) {
+      const snap = customBeforeSnap || captureMainSnapshot();
+      const last = mainHistory.past[mainHistory.past.length - 1];
+      if (last && JSON.stringify(last) === JSON.stringify(snap)) return;
+
+      mainHistory.past.push(snap);
+      if (mainHistory.past.length > MAX_HISTORY) mainHistory.past.shift();
+      mainHistory.future = [];
+      updateMainHistoryButtons();
+    }
+
+    function undoMain() {
+      if (mainHistory.past.length === 0) return;
+      const current = captureMainSnapshot();
+      mainHistory.future.push(current);
+      const prev = mainHistory.past.pop();
+      restoreMainSnapshot(prev);
+      renderList();
+      statusEl.textContent = 'Perubahan dibatalkan (Undo).';
+    }
+
+    function redoMain() {
+      if (mainHistory.future.length === 0) return;
+      const current = captureMainSnapshot();
+      mainHistory.past.push(current);
+      const next = mainHistory.future.pop();
+      restoreMainSnapshot(next);
+      renderList();
+      statusEl.textContent = 'Perubahan dikembalikan (Redo).';
+    }
+
+    function updateMainHistoryButtons() {
+      const undoBtn = document.getElementById('mainUndoBtn');
+      const redoBtn = document.getElementById('mainRedoBtn');
+      if (undoBtn) undoBtn.disabled = mainHistory.past.length === 0;
+      if (redoBtn) redoBtn.disabled = mainHistory.future.length === 0;
+    }
+
+    // History Modal Per-File
+    function capturePageModalSnapshot() {
+      return {
+        selected: [...modalSelectedSet].sort((a, b) => a - b),
+        rotations: { ...modalRotations }
+      };
+    }
+
+    function pushPageModalHistory() {
+      const snap = capturePageModalSnapshot();
+      const last = pageModalHistory.past[pageModalHistory.past.length - 1];
+      if (last && JSON.stringify(last) === JSON.stringify(snap)) return;
+
+      pageModalHistory.past.push(snap);
+      if (pageModalHistory.past.length > MAX_HISTORY) pageModalHistory.past.shift();
+      pageModalHistory.future = [];
+      updatePageModalHistoryButtons();
+    }
+
+    function undoPageModal() {
+      if (pageModalHistory.past.length === 0 || activeModalIndex === null) return;
+      pageModalHistory.future.push(capturePageModalSnapshot());
+      const prev = pageModalHistory.past.pop();
+      modalSelectedSet = new Set(prev.selected);
+      modalRotations = { ...prev.rotations };
+      renderModalGrid();
+      updatePageModalHistoryButtons();
+    }
+
+    function redoPageModal() {
+      if (pageModalHistory.future.length === 0 || activeModalIndex === null) return;
+      pageModalHistory.past.push(capturePageModalSnapshot());
+      const next = pageModalHistory.future.pop();
+      modalSelectedSet = new Set(next.selected);
+      modalRotations = { ...next.rotations };
+      renderModalGrid();
+      updatePageModalHistoryButtons();
+    }
+
+    function updatePageModalHistoryButtons() {
+      const undoBtn = document.getElementById('pageModalUndoBtn');
+      const redoBtn = document.getElementById('pageModalRedoBtn');
+      if (undoBtn) undoBtn.disabled = pageModalHistory.past.length === 0;
+      if (redoBtn) redoBtn.disabled = pageModalHistory.future.length === 0;
+    }
+
+    // History Modal Susun Semua Halaman
+    function captureUnifiedSnapshot() {
+      return unifiedDraftOrder.map(e => ({ ...e }));
+    }
+
+    function pushUnifiedHistory() {
+      const snap = captureUnifiedSnapshot();
+      const last = unifiedHistory.past[unifiedHistory.past.length - 1];
+      if (last && JSON.stringify(last) === JSON.stringify(snap)) return;
+
+      unifiedHistory.past.push(snap);
+      if (unifiedHistory.past.length > MAX_HISTORY) unifiedHistory.past.shift();
+      unifiedHistory.future = [];
+      updateUnifiedHistoryButtons();
+    }
+
+    function undoUnified() {
+      if (unifiedHistory.past.length === 0) return;
+      unifiedHistory.future.push(captureUnifiedSnapshot());
+      unifiedDraftOrder = unifiedHistory.past.pop().map(e => ({ ...e }));
+      renderUnifiedGrid();
+      updateUnifiedHistoryButtons();
+    }
+
+    function redoUnified() {
+      if (unifiedHistory.future.length === 0) return;
+      unifiedHistory.past.push(captureUnifiedSnapshot());
+      unifiedDraftOrder = unifiedHistory.future.pop().map(e => ({ ...e }));
+      renderUnifiedGrid();
+      updateUnifiedHistoryButtons();
+    }
+
+    function updateUnifiedHistoryButtons() {
+      const undoBtn = document.getElementById('unifiedUndoBtn');
+      const redoBtn = document.getElementById('unifiedRedoBtn');
+      if (undoBtn) undoBtn.disabled = unifiedHistory.past.length === 0;
+      if (redoBtn) redoBtn.disabled = unifiedHistory.future.length === 0;
+    }
+
+    /* ==========================================
+       KEYBOARD SHORTCUTS (ESC, CTRL+Z, CTRL+Y)
+       ========================================== */
+    document.addEventListener('keydown', (e) => {
+      const zoomOpen = document.getElementById('zoomModal').classList.contains('open');
+      const unifiedOpen = document.getElementById('unifiedModal').classList.contains('open');
+      const pageOpen = document.getElementById('pageModal').classList.contains('open');
+
+      if (e.key === 'Escape') {
+        if (zoomOpen) closeZoomModal();
+        else if (unifiedOpen) closeUnifiedModal();
+        else if (pageOpen) closePageModal();
+        return;
+      }
+
+      const isMod = e.ctrlKey || e.metaKey;
+      if (!isMod || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      const isUndo = key === 'z' && !e.shiftKey;
+      const isRedo = (key === 'y' && !e.shiftKey) || (key === 'z' && e.shiftKey);
+      if (!isUndo && !isRedo) return;
+
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
+        const inputType = (activeEl.type || '').toLowerCase();
+        if (inputType === 'text' || inputType === 'number') {
+          return;
+        }
+      }
+
+      e.preventDefault();
+
+      if (zoomOpen && activeZoomContext) {
+        if (activeZoomContext.mode === 'unified') {
+          isUndo ? undoUnified() : redoUnified();
+        } else {
+          isUndo ? undoPageModal() : redoPageModal();
+        }
+        openZoomModal(activeZoomContext, true);
+      } else if (unifiedOpen) {
+        isUndo ? undoUnified() : redoUnified();
+      } else if (pageOpen) {
+        isUndo ? undoPageModal() : redoPageModal();
+      } else {
+        isUndo ? undoMain() : redoMain();
       }
     });
 
@@ -919,8 +2105,10 @@
         scrollSpeed: 18,
         onEnd: (evt) => {
           if (evt.oldIndex !== evt.newIndex) {
+            pushMainHistory();
             const [movedFile] = selectedFiles.splice(evt.oldIndex, 1);
             selectedFiles.splice(evt.newIndex, 0, movedFile);
+            customPageOrder = null;
             renderList();
           }
         }
@@ -951,6 +2139,10 @@
       }
     });
 
+    function createUid() {
+      return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
     async function addFiles(files) {
       const pdfs = Array.from(files).filter(f => f.type === 'application/pdf');
       if (pdfs.length === 0) {
@@ -960,13 +2152,16 @@
 
       statusEl.textContent = 'Membaca informasi halaman PDF...';
       const { PDFDocument } = PDFLib;
+      const beforeSnap = captureMainSnapshot();
+      const newlyAdded = [];
       let failedCount = 0;
 
       for (const file of pdfs) {
         try {
           const bytes = await file.arrayBuffer();
           const pdf = await PDFDocument.load(bytes);
-          selectedFiles.push({
+          const newItem = {
+            id: createUid(),
             file,
             name: file.name,
             size: file.size,
@@ -974,21 +2169,63 @@
             totalPages: pdf.getPageCount(),
             pageRange: '',
             rotations: {},
-            thumbnails: {}
-          });
+            thumbnails: {},
+            sampleAvgBytes: null,
+            isSampling: false
+          };
+          fileRegistry.set(newItem.id, newItem);
+          selectedFiles.push(newItem);
+          newlyAdded.push(newItem);
+
+          if (customPageOrder) {
+            for (let i = 0; i < newItem.totalPages; i++) {
+              customPageOrder.push({
+                uid: createUid(),
+                fileId: newItem.id,
+                pageIndex: i,
+                rotation: 0
+              });
+            }
+          }
         } catch (err) {
           failedCount++;
         }
+      }
+
+      if (newlyAdded.length > 0) {
+        pushMainHistory(beforeSnap);
       }
 
       statusEl.textContent = failedCount > 0
         ? `${failedCount} file gagal dibaca (pastikan PDF tidak ter-password).`
         : '';
       renderList();
+
+      for (const item of newlyAdded) {
+        measureFileCompressionSamples(item);
+      }
     }
 
     function removeFile(index) {
+      const removed = selectedFiles[index];
+      if (!removed) return;
+
+      pushMainHistory();
       selectedFiles.splice(index, 1);
+
+      if (customPageOrder) {
+        customPageOrder = customPageOrder.filter(entry => entry.fileId !== removed.id);
+        if (customPageOrder.length === 0) {
+          customPageOrder = null;
+        }
+      }
+      renderList();
+    }
+
+    function clearCustomPageOrder() {
+      if (!customPageOrder) return;
+      pushMainHistory();
+      customPageOrder = null;
       renderList();
     }
 
@@ -1001,8 +2238,10 @@
       targetPos = Math.max(1, Math.min(selectedFiles.length, targetPos));
       const newIndex = targetPos - 1;
       if (newIndex !== oldIndex) {
+        pushMainHistory();
         const [movedFile] = selectedFiles.splice(oldIndex, 1);
         selectedFiles.splice(newIndex, 0, movedFile);
+        customPageOrder = null;
       }
       renderList();
     }
@@ -1074,9 +2313,25 @@
       return ranges.join(', ');
     }
 
+    function onRangeFocus() {
+      pendingRangeSnapshot = captureMainSnapshot();
+    }
+
+    function onRangeCommit() {
+      if (!pendingRangeSnapshot) return;
+      const current = captureMainSnapshot();
+      if (JSON.stringify(pendingRangeSnapshot) !== JSON.stringify(current)) {
+        pushMainHistory(pendingRangeSnapshot);
+      }
+      pendingRangeSnapshot = null;
+    }
+
     function onRangeInput(index, value) {
       const item = selectedFiles[index];
       item.pageRange = value;
+      if (customPageOrder) {
+        customPageOrder = null;
+      }
 
       const parsed = parsePageRanges(value, item.totalPages);
       const badgeEl = document.getElementById(`page-badge-${index}`);
@@ -1097,9 +2352,32 @@
         errorEl.textContent = parsed.error;
         errorEl.style.display = 'block';
       }
+      updateToolbarAndBanner();
     }
 
-    /* Logika Modal Pilih & Putar Halaman */
+    function buildDefaultPageEntries() {
+      const entries = [];
+      for (const item of selectedFiles) {
+        const parsed = parsePageRanges(item.pageRange, item.totalPages);
+        const indices = parsed.valid
+          ? parsed.indices
+          : Array.from({ length: item.totalPages }, (_, i) => i);
+
+        for (const pageIdx of indices) {
+          entries.push({
+            uid: createUid(),
+            fileId: item.id,
+            pageIndex: pageIdx,
+            rotation: (item.rotations && item.rotations[pageIdx + 1]) || 0
+          });
+        }
+      }
+      return entries;
+    }
+
+    /* ==========================================
+       MODAL 1: PILIH & PUTAR HALAMAN PER FILE
+       ========================================== */
     async function openPageModal(index) {
       activeModalIndex = index;
       const item = selectedFiles[index];
@@ -1112,6 +2390,10 @@
           : Array.from({ length: item.totalPages }, (_, i) => i)
       );
       modalRotations = { ...(item.rotations || {}) };
+
+      pageModalHistory.past = [];
+      pageModalHistory.future = [];
+      updatePageModalHistoryButtons();
 
       document.getElementById('pageModal').classList.add('open');
 
@@ -1142,10 +2424,13 @@
         try { await activePdfJsDoc.destroy(); } catch (_) {}
         activePdfJsDoc = null;
       }
+      pageModalHistory.past = [];
+      pageModalHistory.future = [];
       activeModalIndex = null;
     }
 
     function toggleModalPage(pageIndex, cardEl) {
+      pushPageModalHistory();
       if (modalSelectedSet.has(pageIndex)) {
         modalSelectedSet.delete(pageIndex);
         cardEl.classList.remove('selected');
@@ -1156,7 +2441,7 @@
       updateModalFooter();
     }
 
-    function rotateModalPage(pageIndex, cardEl) {
+    function applyModalPageRotation(pageIndex, cardEl) {
       const pageNum = pageIndex + 1;
       const nextRot = ((modalRotations[pageNum] || 0) + 90) % 360;
       if (nextRot === 0) {
@@ -1171,24 +2456,32 @@
         : `Halaman ${pageNum}`;
 
       const thumbBox = cardEl.querySelector('.thumb-box');
-      renderPageThumbnail(pageIndex, thumbBox, nextRot);
+      renderSingleThumbnail(selectedFiles[activeModalIndex], activePdfJsDoc, pageIndex, thumbBox, nextRot);
+    }
+
+    function rotateModalPage(pageIndex, cardEl) {
+      pushPageModalHistory();
+      applyModalPageRotation(pageIndex, cardEl);
       updateModalFooter();
     }
 
     function rotateAllModalPages() {
       if (activeModalIndex === null) return;
+      pushPageModalHistory();
       const cards = document.querySelectorAll('#pageGrid .page-card');
-      cards.forEach((card, idx) => rotateModalPage(idx, card));
+      cards.forEach((card, idx) => applyModalPageRotation(idx, card));
+      updateModalFooter();
     }
 
     function resetModalRotations() {
-      if (activeModalIndex === null) return;
+      if (activeModalIndex === null || Object.keys(modalRotations).length === 0) return;
+      pushPageModalHistory();
       modalRotations = {};
       const cards = document.querySelectorAll('#pageGrid .page-card');
       cards.forEach((card, idx) => {
         const pageNum = idx + 1;
         card.querySelector('.page-label').innerHTML = `Halaman ${pageNum}`;
-        renderPageThumbnail(idx, card.querySelector('.thumb-box'), 0);
+        renderSingleThumbnail(selectedFiles[activeModalIndex], activePdfJsDoc, idx, card.querySelector('.thumb-box'), 0);
       });
       updateModalFooter();
     }
@@ -1196,13 +2489,20 @@
     function modalQuickSelect(mode) {
       if (activeModalIndex === null) return;
       const total = selectedFiles[activeModalIndex].totalPages;
-      modalSelectedSet.clear();
+      const nextSet = new Set();
 
       for (let i = 0; i < total; i++) {
-        if (mode === 'all') modalSelectedSet.add(i);
-        if (mode === 'odd' && (i + 1) % 2 === 1) modalSelectedSet.add(i);
-        if (mode === 'even' && (i + 1) % 2 === 0) modalSelectedSet.add(i);
+        if (mode === 'all') nextSet.add(i);
+        if (mode === 'odd' && (i + 1) % 2 === 1) nextSet.add(i);
+        if (mode === 'even' && (i + 1) % 2 === 0) nextSet.add(i);
       }
+
+      if (nextSet.size === modalSelectedSet.size && [...nextSet].every(x => modalSelectedSet.has(x))) {
+        return;
+      }
+
+      pushPageModalHistory();
+      modalSelectedSet = nextSet;
 
       document.querySelectorAll('#pageGrid .page-card').forEach((card, idx) => {
         card.classList.toggle('selected', modalSelectedSet.has(idx));
@@ -1223,11 +2523,9 @@
       document.getElementById('resetRotBtn').style.display = rotatedCount > 0 ? 'inline-flex' : 'none';
     }
 
-    async function renderPageThumbnail(pageIndex, thumbBoxEl, extraRot) {
-      if (activeModalIndex === null) return;
-      const item = selectedFiles[activeModalIndex];
+    async function renderSingleThumbnail(item, pdfJsDoc, pageIndex, thumbBoxEl, rot) {
+      if (!item || !thumbBoxEl) return;
       const pageNum = pageIndex + 1;
-      const rot = typeof extraRot === 'number' ? extraRot : (modalRotations[pageNum] || 0);
       const cacheKey = `${pageNum}_${rot}`;
 
       if (item.thumbnails[cacheKey]) {
@@ -1235,13 +2533,13 @@
         return;
       }
 
-      if (!activePdfJsDoc) {
+      if (!pdfJsDoc) {
         thumbBoxEl.innerHTML = `<div class="thumb-placeholder">Pratinjau tidak tersedia</div>`;
         return;
       }
 
       try {
-        const page = await activePdfJsDoc.getPage(pageNum);
+        const page = await pdfJsDoc.getPage(pageNum);
         const totalRotation = ((page.rotate || 0) + rot) % 360;
         const baseViewport = page.getViewport({ scale: 1, rotation: totalRotation });
         const targetWidth = 240;
@@ -1279,9 +2577,10 @@
           if (entry.isIntersecting) {
             const card = entry.target;
             const pageIdx = parseInt(card.dataset.pageIndex, 10);
+            const rot = modalRotations[pageIdx + 1] || 0;
             const thumbBox = card.querySelector('.thumb-box');
             obs.unobserve(card);
-            renderPageThumbnail(pageIdx, thumbBox);
+            renderSingleThumbnail(item, activePdfJsDoc, pageIdx, thumbBox, rot);
           }
         });
       }, {
@@ -1315,7 +2614,7 @@
 
         card.querySelector('.zoom-btn').addEventListener('click', (e) => {
           e.stopPropagation();
-          openZoomModal(i);
+          openZoomModal({ mode: 'single', fileId: item.id, pageIndex: i });
         });
 
         card.querySelector('.rotate-btn').addEventListener('click', (e) => {
@@ -1334,6 +2633,335 @@
       updateModalFooter();
     }
 
+    function savePageModal() {
+      if (activeModalIndex === null || modalSelectedSet.size === 0) return;
+      const beforeSnap = captureMainSnapshot();
+      const item = selectedFiles[activeModalIndex];
+      item.pageRange = formatIndicesToRange([...modalSelectedSet], item.totalPages);
+      item.rotations = { ...modalRotations };
+      customPageOrder = null;
+
+      const afterSnap = captureMainSnapshot();
+      if (JSON.stringify(beforeSnap) !== JSON.stringify(afterSnap)) {
+        pushMainHistory(beforeSnap);
+      }
+
+      closePageModal();
+      renderList();
+    }
+
+    /* ==========================================
+       MODAL 2: SUSUN SEMUA HALAMAN LINTAS FILE
+       ========================================== */
+    async function getCachedPdfJsDoc(item) {
+      if (!window.pdfjsLib || !item) return null;
+      if (pdfJsDocCache.has(item.id)) {
+        return pdfJsDocCache.get(item.id);
+      }
+      try {
+        const loadingTask = pdfjsLib.getDocument({ data: item.bytes.slice(0) });
+        const doc = await loadingTask.promise;
+        pdfJsDocCache.set(item.id, doc);
+        return doc;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function openUnifiedModal() {
+      if (selectedFiles.length === 0) return;
+
+      unifiedDraftOrder = customPageOrder
+        ? customPageOrder.map(entry => ({ ...entry }))
+        : buildDefaultPageEntries();
+
+      unifiedHistory.past = [];
+      unifiedHistory.future = [];
+      updateUnifiedHistoryButtons();
+
+      document.getElementById('unifiedModal').classList.add('open');
+      renderUnifiedGrid();
+    }
+
+    async function closeUnifiedModal() {
+      document.getElementById('unifiedModal').classList.remove('open');
+      if (unifiedObserver) {
+        unifiedObserver.disconnect();
+        unifiedObserver = null;
+      }
+      for (const doc of pdfJsDocCache.values()) {
+        try { await doc.destroy(); } catch (_) {}
+      }
+      pdfJsDocCache.clear();
+      unifiedHistory.past = [];
+      unifiedHistory.future = [];
+    }
+
+    function refreshUnifiedCardNumbers() {
+      const cards = document.querySelectorAll('#unifiedGrid .unified-card');
+      cards.forEach((card, idx) => {
+        card.dataset.draftIndex = idx;
+        const posInput = card.querySelector('.unified-pos-input');
+        if (posInput) {
+          posInput.value = idx + 1;
+          posInput.max = unifiedDraftOrder.length;
+        }
+      });
+      updateUnifiedFooter();
+    }
+
+    function jumpUnifiedPosition(oldIdx, rawValue) {
+      let targetPos = parseInt(rawValue, 10);
+      if (isNaN(targetPos)) {
+        refreshUnifiedCardNumbers();
+        return;
+      }
+      targetPos = Math.max(1, Math.min(unifiedDraftOrder.length, targetPos));
+      const newIdx = targetPos - 1;
+      if (newIdx !== oldIdx) {
+        pushUnifiedHistory();
+        const [moved] = unifiedDraftOrder.splice(oldIdx, 1);
+        unifiedDraftOrder.splice(newIdx, 0, moved);
+        renderUnifiedGrid();
+      } else {
+        refreshUnifiedCardNumbers();
+      }
+    }
+
+    async function applyUnifiedCardRotation(draftIdx, cardEl) {
+      const entry = unifiedDraftOrder[draftIdx];
+      if (!entry) return;
+      entry.rotation = ((entry.rotation || 0) + 90) % 360;
+
+      const item = selectedFiles.find(f => f.id === entry.fileId);
+      if (!item) return;
+
+      const rotTag = cardEl.querySelector('.rot-tag');
+      if (entry.rotation > 0) {
+        if (rotTag) {
+          rotTag.textContent = `${entry.rotation}°`;
+        } else {
+          const topRow = cardEl.querySelector('.unified-top-row');
+          const span = document.createElement('span');
+          span.className = 'rot-tag';
+          span.textContent = `${entry.rotation}°`;
+          topRow.appendChild(span);
+        }
+      } else if (rotTag) {
+        rotTag.remove();
+      }
+
+      const thumbBox = cardEl.querySelector('.thumb-box');
+      const doc = await getCachedPdfJsDoc(item);
+      renderSingleThumbnail(item, doc, entry.pageIndex, thumbBox, entry.rotation);
+    }
+
+    function rotateUnifiedCard(draftIdx, cardEl) {
+      pushUnifiedHistory();
+      applyUnifiedCardRotation(draftIdx, cardEl);
+    }
+
+    function rotateAllUnifiedPages() {
+      const cards = document.querySelectorAll('#unifiedGrid .unified-card');
+      if (cards.length === 0) return;
+      pushUnifiedHistory();
+      cards.forEach((card, idx) => applyUnifiedCardRotation(idx, card));
+    }
+
+    function reverseUnifiedPages() {
+      if (unifiedDraftOrder.length < 2) return;
+      pushUnifiedHistory();
+      unifiedDraftOrder.reverse();
+      renderUnifiedGrid();
+    }
+
+    function resetUnifiedToDefault() {
+      const defaultOrder = buildDefaultPageEntries();
+      const currentCmp = unifiedDraftOrder.map(e => `${e.fileId}:${e.pageIndex}:${e.rotation || 0}`).join('|');
+      const defaultCmp = defaultOrder.map(e => `${e.fileId}:${e.pageIndex}:${e.rotation || 0}`).join('|');
+      if (currentCmp === defaultCmp) return;
+
+      pushUnifiedHistory();
+      unifiedDraftOrder = defaultOrder;
+      renderUnifiedGrid();
+    }
+
+    function removeUnifiedCard(draftIdx) {
+      pushUnifiedHistory();
+      unifiedDraftOrder.splice(draftIdx, 1);
+      renderUnifiedGrid();
+    }
+
+    function updateUnifiedFooter() {
+      const total = unifiedDraftOrder.length;
+      document.getElementById('unifiedCount').textContent = `${total} halaman dalam susunan`;
+      document.getElementById('saveUnifiedBtn').disabled = total === 0;
+    }
+
+    function renderUnifiedGrid() {
+      const grid = document.getElementById('unifiedGrid');
+      grid.innerHTML = '';
+
+      if (unifiedObserver) {
+        unifiedObserver.disconnect();
+      }
+
+      const fileIndexMap = new Map();
+      selectedFiles.forEach((f, idx) => fileIndexMap.set(f.id, idx));
+
+      unifiedObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(async (obsEntry) => {
+          if (obsEntry.isIntersecting) {
+            const card = obsEntry.target;
+            const draftIdx = parseInt(card.dataset.draftIndex, 10);
+            const entry = unifiedDraftOrder[draftIdx];
+            obs.unobserve(card);
+            if (!entry) return;
+
+            const item = selectedFiles.find(f => f.id === entry.fileId);
+            if (!item) return;
+
+            const thumbBox = card.querySelector('.thumb-box');
+            const doc = await getCachedPdfJsDoc(item);
+            renderSingleThumbnail(item, doc, entry.pageIndex, thumbBox, entry.rotation || 0);
+          }
+        });
+      }, {
+        root: grid,
+        rootMargin: '200px'
+      });
+
+      unifiedDraftOrder.forEach((entry, idx) => {
+        const item = selectedFiles.find(f => f.id === entry.fileId);
+        if (!item) return;
+
+        const fileIdx = fileIndexMap.get(item.id) || 0;
+        const pillStyle = FILE_PILL_COLORS[fileIdx % FILE_PILL_COLORS.length];
+        const pageNum = entry.pageIndex + 1;
+        const rot = entry.rotation || 0;
+        const cacheKey = `${pageNum}_${rot}`;
+
+        const card = document.createElement('div');
+        card.className = 'page-card unified-card draggable-card';
+        card.dataset.draftIndex = idx;
+
+        const cachedImg = item.thumbnails[cacheKey]
+          ? `<img src="${item.thumbnails[cacheKey]}" alt="Halaman ${pageNum}" />`
+          : `<div class="thumb-placeholder">Memuat hal. ${pageNum}...</div>`;
+
+        const rotHtml = rot > 0 ? `<span class="rot-tag">${rot}°</span>` : '';
+
+        card.innerHTML = `
+          <button type="button" class="card-tool-btn zoom-btn" title="Perbesar halaman">${ZOOM_ICON_SVG}</button>
+          <button type="button" class="card-tool-btn rotate-btn" title="Putar halaman (+90°)">${ROTATE_ICON_SVG}</button>
+          <button type="button" class="card-tool-btn card-remove-btn" title="Hapus dari susunan">×</button>
+          <div class="thumb-box">${cachedImg}</div>
+          <div class="unified-meta">
+            <div class="unified-top-row">
+              <input
+                type="number"
+                class="unified-pos-input"
+                value="${idx + 1}"
+                min="1"
+                max="${unifiedDraftOrder.length}"
+                title="Ketik nomor urutan tujuan"
+              />
+              <span class="file-source-pill" style="background:${pillStyle.bg};color:${pillStyle.color};">
+                File ${fileIdx + 1} • Hal. ${pageNum}
+              </span>
+              ${rotHtml}
+            </div>
+            <div class="unified-file-caption" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+          </div>
+        `;
+
+        const posInput = card.querySelector('.unified-pos-input');
+        posInput.addEventListener('click', (e) => e.stopPropagation());
+        posInput.addEventListener('focus', () => posInput.select());
+        posInput.addEventListener('change', (e) => {
+          const currentIdx = parseInt(card.dataset.draftIndex, 10);
+          jumpUnifiedPosition(currentIdx, e.target.value);
+        });
+        posInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') posInput.blur();
+        });
+
+        card.querySelector('.zoom-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const currentIdx = parseInt(card.dataset.draftIndex, 10);
+          openZoomModal({
+            mode: 'unified',
+            draftIndex: currentIdx,
+            fileId: item.id,
+            pageIndex: entry.pageIndex
+          });
+        });
+
+        card.querySelector('.rotate-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const currentIdx = parseInt(card.dataset.draftIndex, 10);
+          rotateUnifiedCard(currentIdx, card);
+        });
+
+        card.querySelector('.card-remove-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const currentIdx = parseInt(card.dataset.draftIndex, 10);
+          removeUnifiedCard(currentIdx);
+        });
+
+        grid.appendChild(card);
+
+        if (!item.thumbnails[cacheKey]) {
+          unifiedObserver.observe(card);
+        }
+      });
+
+      if (unifiedSortable) {
+        unifiedSortable.destroy();
+      }
+
+      if (window.Sortable) {
+        unifiedSortable = new Sortable(grid, {
+          animation: 150,
+          ghostClass: 'sortable-ghost',
+          chosenClass: 'sortable-chosen',
+          filter: 'button, input',
+          preventOnFilter: false,
+          scroll: true,
+          forceAutoscrollFallback: true,
+          scrollSensitivity: 85,
+          scrollSpeed: 18,
+          onEnd: (evt) => {
+            if (evt.oldIndex !== evt.newIndex) {
+              pushUnifiedHistory();
+              const [moved] = unifiedDraftOrder.splice(evt.oldIndex, 1);
+              unifiedDraftOrder.splice(evt.newIndex, 0, moved);
+              refreshUnifiedCardNumbers();
+            }
+          }
+        });
+      }
+
+      updateUnifiedFooter();
+    }
+
+    function saveUnifiedModal() {
+      if (unifiedDraftOrder.length === 0) return;
+      const beforeSnap = captureMainSnapshot();
+      customPageOrder = unifiedDraftOrder.map(entry => ({ ...entry }));
+      const afterSnap = captureMainSnapshot();
+
+      if (JSON.stringify(beforeSnap) !== JSON.stringify(afterSnap)) {
+        pushMainHistory(beforeSnap);
+      }
+
+      closeUnifiedModal();
+      renderList();
+    }
+
+    /* ==========================================
+       OVERLAY ZOOM HALAMAN (ANTI-STRETCH)
+       ========================================== */
     function updateZoomControlsUI() {
       document.getElementById('zoomLevelLabel').textContent = `${Math.round(activeZoomScale * 100)}%`;
       document.getElementById('zoomOutBtn').disabled = activeZoomScale <= 0.75;
@@ -1341,29 +2969,41 @@
     }
 
     function changeZoomScale(delta) {
-      if (activeZoomPageIndex === null) return;
+      if (!activeZoomContext) return;
       const next = Math.round((activeZoomScale + delta) * 100) / 100;
       activeZoomScale = Math.max(0.75, Math.min(2.0, next));
-      openZoomModal(activeZoomPageIndex, true);
+      openZoomModal(activeZoomContext, true);
     }
 
     function resetZoomScale() {
-      if (activeZoomPageIndex === null || activeZoomScale === 1) return;
+      if (!activeZoomContext || activeZoomScale === 1) return;
       activeZoomScale = 1;
-      openZoomModal(activeZoomPageIndex, true);
+      openZoomModal(activeZoomContext, true);
     }
 
-    async function openZoomModal(pageIndex, keepZoom = false) {
-      if (activeModalIndex === null) return;
+    async function openZoomModal(context, keepZoom = false) {
+      if (!context) return;
       if (!keepZoom) {
         activeZoomScale = 1;
       }
-      activeZoomPageIndex = pageIndex;
+      activeZoomContext = context;
       updateZoomControlsUI();
 
-      const item = selectedFiles[activeModalIndex];
-      const pageNum = pageIndex + 1;
-      const rot = modalRotations[pageNum] || 0;
+      const item = selectedFiles.find(f => f.id === context.fileId);
+      if (!item) return;
+
+      const pageNum = context.pageIndex + 1;
+      let rot = 0;
+      let pdfDoc = null;
+
+      if (context.mode === 'unified') {
+        const entry = unifiedDraftOrder[context.draftIndex];
+        rot = (entry && entry.rotation) || 0;
+        pdfDoc = await getCachedPdfJsDoc(item);
+      } else {
+        rot = modalRotations[pageNum] || 0;
+        pdfDoc = activePdfJsDoc;
+      }
 
       document.getElementById('zoomTitle').textContent = rot > 0
         ? `${item.name} — Halaman ${pageNum} (${rot}°)`
@@ -1373,7 +3013,7 @@
       zoomBody.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Memuat tampilan besar...</p>';
       document.getElementById('zoomModal').classList.add('open');
 
-      if (!activePdfJsDoc) {
+      if (!pdfDoc) {
         const cacheKey = `${pageNum}_${rot}`;
         if (item.thumbnails[cacheKey]) {
           const img = document.createElement('img');
@@ -1388,7 +3028,7 @@
       }
 
       try {
-        const page = await activePdfJsDoc.getPage(pageNum);
+        const page = await pdfDoc.getPage(pageNum);
         const totalRotation = ((page.rotate || 0) + rot) % 360;
         const baseViewport = page.getViewport({ scale: 1, rotation: totalRotation });
         const baseTargetWidth = Math.min(720, window.innerWidth - 96);
@@ -1428,31 +3068,33 @@
     }
 
     function rotateActiveZoomPage() {
-      if (activeModalIndex === null || activeZoomPageIndex === null) return;
-      const cards = document.querySelectorAll('#pageGrid .page-card');
-      const targetCard = cards[activeZoomPageIndex];
-      if (targetCard) {
-        rotateModalPage(activeZoomPageIndex, targetCard);
+      if (!activeZoomContext) return;
+      if (activeZoomContext.mode === 'unified') {
+        const cards = document.querySelectorAll('#unifiedGrid .unified-card');
+        const targetCard = cards[activeZoomContext.draftIndex];
+        if (targetCard) {
+          rotateUnifiedCard(activeZoomContext.draftIndex, targetCard);
+        }
+      } else {
+        const cards = document.querySelectorAll('#pageGrid .page-card');
+        const targetCard = cards[activeZoomContext.pageIndex];
+        if (targetCard) {
+          rotateModalPage(activeZoomContext.pageIndex, targetCard);
+        }
       }
-      openZoomModal(activeZoomPageIndex, true);
+      openZoomModal(activeZoomContext, true);
     }
 
     function closeZoomModal() {
       document.getElementById('zoomModal').classList.remove('open');
       document.getElementById('zoomBody').innerHTML = '';
-      activeZoomPageIndex = null;
+      activeZoomContext = null;
       activeZoomScale = 1;
     }
 
-    function savePageModal() {
-      if (activeModalIndex === null || modalSelectedSet.size === 0) return;
-      const item = selectedFiles[activeModalIndex];
-      item.pageRange = formatIndicesToRange([...modalSelectedSet], item.totalPages);
-      item.rotations = { ...modalRotations };
-      closePageModal();
-      renderList();
-    }
-
+    /* ==========================================
+       RENDER DAFTAR FILE UTAMA & PROSES MERGE
+       ========================================== */
     function formatSize(bytes) {
       if (bytes < 1024) return bytes + ' B';
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
@@ -1465,10 +3107,62 @@
       return div.innerHTML;
     }
 
+    function updateToolbarAndBanner() {
+      const hasFiles = selectedFiles.length > 0;
+      const hasHistory = mainHistory.past.length > 0 || mainHistory.future.length > 0;
+
+      listToolbar.style.display = (hasFiles || hasHistory) ? 'flex' : 'none';
+      outputGroup.style.display = hasFiles ? 'block' : 'none';
+      updateMainHistoryButtons();
+
+      const fileCountPill = document.getElementById('fileCountPill');
+      const fileCountText = document.getElementById('fileCountText');
+      if (hasFiles) {
+        fileCountPill.style.display = 'inline-flex';
+        fileCountText.textContent = `${selectedFiles.length} File`;
+      } else {
+        fileCountPill.style.display = 'none';
+      }
+
+      const arrangeBtn = document.getElementById('arrangeAllBtn');
+      arrangeBtn.disabled = !hasFiles;
+
+      const helperTip = document.getElementById('helperTip');
+      helperTip.innerHTML = hasFiles
+        ? 'Geser baris untuk atur urutan file, atau klik <strong>Susun Semua Halaman</strong>.'
+        : 'Daftar kosong. Klik <strong>Undo</strong> untuk mengembalikan file terakhir.';
+
+      let totalActivePages = 0;
+      if (customPageOrder) {
+        totalActivePages = customPageOrder.length;
+      } else {
+        for (const item of selectedFiles) {
+          const parsed = parsePageRanges(item.pageRange, item.totalPages);
+          totalActivePages += parsed.valid ? parsed.indices.length : item.totalPages;
+        }
+      }
+
+      document.getElementById('arrangeAllLabel').textContent = hasFiles
+        ? `Susun Semua Halaman (${totalActivePages})`
+        : 'Susun Semua Halaman';
+
+      const banner = document.getElementById('customOrderBanner');
+      if (hasFiles && customPageOrder) {
+        banner.style.display = 'flex';
+        document.getElementById('customOrderText').textContent =
+          `Susunan lintas file aktif (${customPageOrder.length} halaman siap digabung)`;
+      } else {
+        banner.style.display = 'none';
+      }
+
+      if (hasFiles) {
+        updateSizeEstimate();
+      }
+    }
+
     function renderList() {
       fileList.innerHTML = '';
-      outputGroup.style.display = selectedFiles.length > 0 ? 'block' : 'none';
-      helperTip.style.display = selectedFiles.length > 0 ? 'block' : 'none';
+      updateToolbarAndBanner();
 
       selectedFiles.forEach((item, index) => {
         const parsed = parsePageRanges(item.pageRange, item.totalPages);
@@ -1477,7 +3171,7 @@
           : 'Format salah';
 
         const rotatedCount = Object.keys(item.rotations || {}).length;
-        const rotBadgeHtml = rotatedCount > 0
+        const rotBadgeHtml = rotatedCount > 0 && !customPageOrder
           ? `<span class="rot-badge">${rotatedCount} hal. diputar</span>`
           : '';
 
@@ -1518,7 +3212,10 @@
               class="${parsed.valid ? '' : 'invalid'}"
               value="${escapeHtml(item.pageRange)}"
               placeholder="Semua halaman (misal: 1-3, 5)"
+              onfocus="onRangeFocus()"
+              onblur="onRangeCommit()"
               oninput="onRangeInput(${index}, this.value)"
+              onkeydown="if(event.key === 'Enter') this.blur()"
             />
             <button type="button" class="pick-btn" onclick="openPageModal(${index})">Pilih Hal.</button>
           </div>
@@ -1567,18 +3264,36 @@
         return;
       }
 
-      const parsedList = selectedFiles.map((item) => ({
-        item,
-        parsed: parsePageRanges(item.pageRange, item.totalPages)
-      }));
+      let entriesToMerge = [];
 
-      const invalidItem = parsedList.find(entry => !entry.parsed.valid);
-      if (invalidItem) {
-        statusEl.textContent = `Periksa pilihan halaman pada "${invalidItem.item.name}".`;
-        return;
+      if (customPageOrder) {
+        entriesToMerge = customPageOrder.filter(entry =>
+          selectedFiles.some(f => f.id === entry.fileId)
+        );
+      } else {
+        const parsedList = selectedFiles.map((item) => ({
+          item,
+          parsed: parsePageRanges(item.pageRange, item.totalPages)
+        }));
+
+        const invalidItem = parsedList.find(entry => !entry.parsed.valid);
+        if (invalidItem) {
+          statusEl.textContent = `Periksa pilihan halaman pada "${invalidItem.item.name}".`;
+          return;
+        }
+
+        for (const { item, parsed } of parsedList) {
+          for (const pageIdx of parsed.indices) {
+            entriesToMerge.push({
+              fileId: item.id,
+              pageIndex: pageIdx,
+              rotation: (item.rotations && item.rotations[pageIdx + 1]) || 0
+            });
+          }
+        }
       }
 
-      const totalSelectedPages = parsedList.reduce((sum, entry) => sum + entry.parsed.indices.length, 0);
+      const totalSelectedPages = entriesToMerge.length;
       if (totalSelectedPages === 0) {
         statusEl.textContent = 'Tidak ada halaman yang dipilih untuk digabung.';
         return;
@@ -1586,31 +3301,97 @@
 
       mergeBtn.disabled = true;
       const isZip = zipCheckbox.checked;
-      statusEl.textContent = `Menggabungkan ${totalSelectedPages} halaman...`;
+      const isCompress = compressCheckbox.checked;
+      const { rawBytes } = calculateEstimatedSizes();
+      const loadedDocs = new Map();
+      const pdfJsMergeDocs = new Map();
+
+      statusEl.textContent = isCompress
+        ? `Mengoptimalkan gambar tertanam dalam PDF...`
+        : `Menggabungkan ${totalSelectedPages} halaman...`;
 
       try {
         const { PDFDocument, degrees } = PDFLib;
         const mergedPdf = await PDFDocument.create();
+        const preset = isCompress ? getSelectedCompressPreset() : null;
 
-        for (const { item, parsed } of parsedList) {
-          const pdf = await PDFDocument.load(item.bytes);
-          const pages = await mergedPdf.copyPages(pdf, parsed.indices);
-          pages.forEach((page, idxPos) => {
-            const originalPageNum = parsed.indices[idxPos] + 1;
-            const extraRot = (item.rotations && item.rotations[originalPageNum]) || 0;
-            if (extraRot > 0) {
-              const currentAngle = page.getRotation().angle || 0;
-              page.setRotation(degrees((currentAngle + extraRot) % 360));
-            }
-            mergedPdf.addPage(page);
-          });
+        // Muat setiap dokumen sekali dan kompres gambar tertanam jika mode kompres aktif
+        const uniqueFileIds = [...new Set(entriesToMerge.map(e => e.fileId))];
+        for (const fileId of uniqueFileIds) {
+          const item = selectedFiles.find(f => f.id === fileId);
+          if (!item) continue;
+          const srcPdf = await PDFDocument.load(item.bytes);
+          if (isCompress && preset) {
+            await recompressEmbeddedImagesInDoc(srcPdf, preset);
+          }
+          loadedDocs.set(fileId, srcPdf);
         }
 
-        const mergedBytes = await mergedPdf.save();
+        for (let i = 0; i < entriesToMerge.length; i++) {
+          const entry = entriesToMerge[i];
+          const srcPdf = loadedDocs.get(entry.fileId);
+          if (!srcPdf) continue;
+
+          if (isCompress && preset) {
+            statusEl.textContent = `Memproses halaman ${i + 1} dari ${totalSelectedPages}...`;
+
+            const origPageBytes = await measureSingleVectorPageBytes(srcPdf, entry.pageIndex);
+
+            if (window.pdfjsLib && origPageBytes > RASTER_CHECK_THRESHOLD) {
+              let pdfJsDoc = pdfJsMergeDocs.get(entry.fileId);
+              if (!pdfJsDoc) {
+                const item = selectedFiles.find(f => f.id === entry.fileId);
+                const loadingTask = pdfjsLib.getDocument({ data: item.bytes.slice(0) });
+                pdfJsDoc = await loadingTask.promise;
+                pdfJsMergeDocs.set(entry.fileId, pdfJsDoc);
+              }
+
+              const rendered = await renderPageToCompressedJpeg(
+                pdfJsDoc,
+                entry.pageIndex,
+                entry.rotation || 0,
+                preset
+              );
+
+              // Hanya gunakan versi gambar jika benar-benar lebih kecil dari halaman aslinya
+              if (rendered.jpgBytes.byteLength + 1200 < origPageBytes) {
+                const jpgImage = await mergedPdf.embedJpg(rendered.jpgBytes);
+                const newPage = mergedPdf.addPage([rendered.widthPt, rendered.heightPt]);
+                newPage.drawImage(jpgImage, {
+                  x: 0,
+                  y: 0,
+                  width: rendered.widthPt,
+                  height: rendered.heightPt
+                });
+                continue;
+              }
+            }
+          }
+
+          // Salin halaman vektor asli (beserta gambar tertanam yang sudah dikompres)
+          const [copiedPage] = await mergedPdf.copyPages(srcPdf, [entry.pageIndex]);
+          if (entry.rotation && entry.rotation > 0) {
+            const currentAngle = copiedPage.getRotation().angle || 0;
+            copiedPage.setRotation(degrees((currentAngle + entry.rotation) % 360));
+          }
+          mergedPdf.addPage(copiedPage);
+        }
+
+        statusEl.textContent = 'Menyusun file akhir...';
+        const mergedBytes = await mergedPdf.save({ useObjectStreams: true });
+        const finalPdfSize = mergedBytes.byteLength;
 
         const rawName = document.getElementById('outputName').value.trim() || 'hasil-merge';
         const baseName = rawName.replace(/\.(pdf|zip)$/i, '') || 'hasil-merge';
         const pdfFileName = baseName + '.pdf';
+
+        let sizeReport = formatSize(finalPdfSize);
+        if (isCompress && rawBytes > finalPdfSize) {
+          const savedPct = Math.round(((rawBytes - finalPdfSize) / rawBytes) * 100);
+          if (savedPct >= 2) {
+            sizeReport += `, hemat ${savedPct}%`;
+          }
+        }
 
         if (isZip) {
           const zip = new JSZip();
@@ -1628,18 +3409,21 @@
           const zipFileName = baseName + '.zip';
           const saved = await saveFile(zipBlob, zipFileName, 'application/zip', 'ZIP Archive', '.zip');
           statusEl.textContent = saved
-            ? `Selesai! ${totalSelectedPages} halaman digabung ke dalam ${zipFileName}.`
+            ? `Selesai! ${totalSelectedPages} halaman digabung ke dalam ${zipFileName} (${sizeReport}).`
             : 'Penyimpanan dibatalkan.';
         } else {
           const pdfBlob = new Blob([mergedBytes], { type: 'application/pdf' });
           const saved = await saveFile(pdfBlob, pdfFileName, 'application/pdf', 'PDF Document', '.pdf');
           statusEl.textContent = saved
-            ? `Selesai! ${totalSelectedPages} halaman berhasil digabung menjadi ${pdfFileName}.`
+            ? `Selesai! ${totalSelectedPages} halaman berhasil digabung menjadi ${pdfFileName} (${sizeReport}).`
             : 'Penyimpanan dibatalkan.';
         }
       } catch (err) {
         statusEl.textContent = 'Gagal memproses PDF. Pastikan file tidak rusak.';
       } finally {
+        for (const doc of pdfJsMergeDocs.values()) {
+          try { await doc.destroy(); } catch (_) {}
+        }
         mergeBtn.disabled = false;
       }
     }
