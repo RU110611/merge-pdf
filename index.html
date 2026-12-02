@@ -449,6 +449,7 @@
       cursor: pointer;
     }
     .quick-btn:hover { background: var(--bg-hover); }
+    .quick-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .modal-hint {
       margin-left: auto;
       font-size: 11px;
@@ -623,7 +624,7 @@
       cursor: not-allowed;
     }
 
-    /* Overlay Zoom Halaman */
+    /* Overlay Zoom Halaman (Anti-Stretch) */
     .zoom-backdrop {
       display: none;
       position: fixed;
@@ -650,32 +651,69 @@
     }
     .zoom-top {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
-    .zoom-top span {
+    .zoom-top > span {
       font-size: 14px;
       font-weight: 700;
     }
     .zoom-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .zoom-step-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      width: 28px;
+      height: 26px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-step-btn:hover:not(:disabled) { background: var(--bg-hover); }
+    .zoom-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .zoom-level-btn {
+      background: transparent;
+      border: none;
+      border-left: 1px solid var(--border-input);
+      border-right: 1px solid var(--border-input);
+      color: var(--text-secondary);
+      padding: 0 8px;
+      height: 26px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .zoom-level-btn:hover { background: var(--bg-hover); }
     .zoom-body {
       overflow: auto;
-      display: flex;
-      justify-content: center;
+      display: block;
+      text-align: center;
       background: var(--bg-muted);
       border-radius: 8px;
-      padding: 10px;
+      padding: 12px;
     }
     .zoom-body canvas, .zoom-body img {
-      max-width: 100%;
-      height: auto;
+      display: inline-block;
+      vertical-align: middle;
       background: #ffffff;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     }
   </style>
 </head>
@@ -770,6 +808,11 @@
       <div class="zoom-top">
         <span id="zoomTitle">Pratinjau Halaman</span>
         <div class="zoom-actions">
+          <div class="zoom-controls" title="Atur tingkat perbesaran">
+            <button type="button" class="zoom-step-btn" id="zoomOutBtn" onclick="changeZoomScale(-0.25)" title="Perkecil">−</button>
+            <button type="button" class="zoom-level-btn" id="zoomLevelLabel" onclick="resetZoomScale()" title="Reset ukuran">100%</button>
+            <button type="button" class="zoom-step-btn" id="zoomInBtn" onclick="changeZoomScale(0.25)" title="Perbesar">+</button>
+          </div>
           <button type="button" class="quick-btn" onclick="rotateActiveZoomPage()">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
@@ -840,6 +883,7 @@
     let modalSelectedSet = new Set();
     let modalRotations = {};
     let activeZoomPageIndex = null;
+    let activeZoomScale = 1;
     let activePdfJsDoc = null;
     let thumbObserver = null;
 
@@ -1290,9 +1334,33 @@
       updateModalFooter();
     }
 
-    async function openZoomModal(pageIndex) {
+    function updateZoomControlsUI() {
+      document.getElementById('zoomLevelLabel').textContent = `${Math.round(activeZoomScale * 100)}%`;
+      document.getElementById('zoomOutBtn').disabled = activeZoomScale <= 0.75;
+      document.getElementById('zoomInBtn').disabled = activeZoomScale >= 2.0;
+    }
+
+    function changeZoomScale(delta) {
+      if (activeZoomPageIndex === null) return;
+      const next = Math.round((activeZoomScale + delta) * 100) / 100;
+      activeZoomScale = Math.max(0.75, Math.min(2.0, next));
+      openZoomModal(activeZoomPageIndex, true);
+    }
+
+    function resetZoomScale() {
+      if (activeZoomPageIndex === null || activeZoomScale === 1) return;
+      activeZoomScale = 1;
+      openZoomModal(activeZoomPageIndex, true);
+    }
+
+    async function openZoomModal(pageIndex, keepZoom = false) {
       if (activeModalIndex === null) return;
+      if (!keepZoom) {
+        activeZoomScale = 1;
+      }
       activeZoomPageIndex = pageIndex;
+      updateZoomControlsUI();
+
       const item = selectedFiles[activeModalIndex];
       const pageNum = pageIndex + 1;
       const rot = modalRotations[pageNum] || 0;
@@ -1308,7 +1376,13 @@
       if (!activePdfJsDoc) {
         const cacheKey = `${pageNum}_${rot}`;
         if (item.thumbnails[cacheKey]) {
-          zoomBody.innerHTML = `<img src="${item.thumbnails[cacheKey]}" alt="Halaman ${pageNum}" />`;
+          const img = document.createElement('img');
+          img.src = item.thumbnails[cacheKey];
+          img.alt = `Halaman ${pageNum}`;
+          img.style.maxWidth = '100%';
+          img.style.height = 'auto';
+          zoomBody.innerHTML = '';
+          zoomBody.appendChild(img);
         }
         return;
       }
@@ -1317,16 +1391,35 @@
         const page = await activePdfJsDoc.getPage(pageNum);
         const totalRotation = ((page.rotate || 0) + rot) % 360;
         const baseViewport = page.getViewport({ scale: 1, rotation: totalRotation });
-        const targetWidth = Math.min(720, window.innerWidth - 80);
-        const scale = Math.max(1.2, targetWidth / baseViewport.width);
-        const viewport = page.getViewport({ scale, rotation: totalRotation });
+        const baseTargetWidth = Math.min(720, window.innerWidth - 96);
+        const baseScale = Math.max(1.1, baseTargetWidth / baseViewport.width);
+        const finalScale = baseScale * activeZoomScale;
+        const viewport = page.getViewport({ scale: finalScale, rotation: totalRotation });
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssWidth = Math.floor(viewport.width);
+        const cssHeight = Math.floor(viewport.height);
 
         const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        const ctx = canvas.getContext('2d');
+        canvas.width = Math.floor(cssWidth * dpr);
+        canvas.height = Math.floor(cssHeight * dpr);
+        canvas.style.width = cssWidth + 'px';
 
-        await page.render({ canvasContext: ctx, viewport }).promise;
+        if (activeZoomScale <= 1) {
+          canvas.style.maxWidth = '100%';
+          canvas.style.height = 'auto';
+        } else {
+          canvas.style.maxWidth = 'none';
+          canvas.style.height = cssHeight + 'px';
+        }
+
+        const ctx = canvas.getContext('2d');
+        await page.render({
+          canvasContext: ctx,
+          viewport,
+          transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null
+        }).promise;
+
         zoomBody.innerHTML = '';
         zoomBody.appendChild(canvas);
       } catch (err) {
@@ -1341,13 +1434,14 @@
       if (targetCard) {
         rotateModalPage(activeZoomPageIndex, targetCard);
       }
-      openZoomModal(activeZoomPageIndex);
+      openZoomModal(activeZoomPageIndex, true);
     }
 
     function closeZoomModal() {
       document.getElementById('zoomModal').classList.remove('open');
       document.getElementById('zoomBody').innerHTML = '';
       activeZoomPageIndex = null;
+      activeZoomScale = 1;
     }
 
     function savePageModal() {
