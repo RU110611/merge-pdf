@@ -41,6 +41,9 @@
       --text-faint: #94a3b8;
       --border-main: #e2e8f0;
       --border-input: #cbd5e1;
+      --scrollbar-track: #e2e8f0;
+      --scrollbar-thumb: #94a3b8;
+      --scrollbar-thumb-hover: #64748b;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
       --accent-ring: #93c5fd;
@@ -72,6 +75,9 @@
       --text-faint: #64748b;
       --border-main: #1f2937;
       --border-input: #334155;
+      --scrollbar-track: #1e293b;
+      --scrollbar-thumb: #475569;
+      --scrollbar-thumb-hover: #64748b;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --accent-ring: #60a5fa;
@@ -290,13 +296,43 @@
       background: var(--bg-danger-soft);
     }
 
+    /* Styling Slide Bar (Scrollbar) Kanan yang Terlihat Jelas di HP & PC */
+    .custom-scrollbar {
+      scrollbar-width: auto;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      -webkit-overflow-scrolling: touch;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 11px;
+      height: 11px;
+      display: block;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+      border-radius: 99px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 99px;
+      border: 2px solid var(--scrollbar-track);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover,
+    .custom-scrollbar::-webkit-scrollbar-thumb:active {
+      background: var(--accent);
+    }
+
     #fileList {
       list-style: none;
-      padding: 0;
+      padding: 0 6px 0 0;
       margin: 0 0 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      max-height: 360px;
+      overflow-y: scroll;
+    }
+    #fileList:empty {
+      display: none;
     }
     .file-item {
       background: var(--bg-subtle);
@@ -305,6 +341,8 @@
       border-radius: 10px;
       cursor: grab;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
     }
     .file-item:active { cursor: grabbing; }
     .sortable-ghost {
@@ -776,7 +814,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
       gap: 12px;
-      overflow-y: auto;
+      overflow-y: scroll;
       padding: 10px;
       background: var(--bg-muted);
       border-radius: 10px;
@@ -793,12 +831,14 @@
       cursor: pointer;
       transition: all 0.15s ease;
       user-select: none;
+      -webkit-user-select: none;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
     .page-card.draggable-card {
       cursor: grab;
+      touch-action: pan-y;
     }
     .page-card.draggable-card:active {
       cursor: grabbing;
@@ -1110,6 +1150,19 @@
       .compress-presets {
         grid-template-columns: 1fr;
       }
+      .card {
+        padding: 20px 14px;
+      }
+      .modal {
+        padding: 16px 12px;
+      }
+      .page-grid {
+        grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+        gap: 10px;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 13px;
+      }
     }
   </style>
 </head>
@@ -1131,7 +1184,7 @@
 
     <div class="list-toolbar" id="listToolbar">
       <p class="helper-tip" id="helperTip">
-        Geser baris untuk atur urutan file, atau klik <strong>Susun Semua Halaman</strong>.
+        Tahan & geser untuk urutkan file, atau gunakan slide bar kanan untuk scroll.
       </p>
       <div class="toolbar-actions">
         <div class="history-group">
@@ -1187,7 +1240,7 @@
       </div>
     </div>
 
-    <ul id="fileList"></ul>
+    <ul id="fileList" class="custom-scrollbar"></ul>
 
     <div class="output-group" id="outputGroup">
       <label for="outputName">Nama file hasil:</label>
@@ -1204,7 +1257,7 @@
       <div class="option-card">
         <label class="zip-option">
           <input type="checkbox" id="compressCheckbox" onchange="onCompressOptionChange()" />
-          <span>Kompres ringan <strong>(kecilkan gambar tanpa perbesar teks)</strong></span>
+          <span>Kompres cerdas <strong>(kecilkan gambar tanpa perbesar teks)</strong></span>
         </label>
         <div class="compress-settings" id="compressSettings">
           <div class="compress-presets">
@@ -1298,7 +1351,7 @@
         </span>
       </div>
 
-      <div class="page-grid" id="pageGrid"></div>
+      <div class="page-grid custom-scrollbar" id="pageGrid"></div>
 
       <div class="modal-footer">
         <span class="modal-count" id="modalSelectedCount">0 halaman dipilih</span>
@@ -1316,7 +1369,7 @@
       <div class="modal-header">
         <div>
           <h3 class="modal-title">Susun Semua Halaman Lintas File</h3>
-          <p class="modal-sub" id="unifiedSub">Geser kartu untuk mengatur urutan halaman gabungan dari seluruh file.</p>
+          <p class="modal-sub" id="unifiedSub">Di HP: tahan kartu sebentar lalu geser untuk memindah urutan, atau pakai slide bar kanan untuk scroll.</p>
         </div>
         <button class="delete-btn" onclick="closeUnifiedModal()" title="Tutup">×</button>
       </div>
@@ -1346,10 +1399,10 @@
         </button>
         <button type="button" class="quick-btn" onclick="reverseUnifiedPages()">Balik Urutan</button>
         <button type="button" class="quick-btn" onclick="resetUnifiedToDefault()">Reset Urutan File</button>
-        <span class="modal-hint">Geser kartu atau ketik nomor posisi</span>
+        <span class="modal-hint">Tahan & geser kartu / ketik nomor</span>
       </div>
 
-      <div class="page-grid" id="unifiedGrid"></div>
+      <div class="page-grid custom-scrollbar" id="unifiedGrid"></div>
 
       <div class="modal-footer">
         <span class="modal-count" id="unifiedCount">0 halaman</span>
@@ -1382,7 +1435,7 @@
           <button type="button" class="delete-btn" onclick="closeZoomModal()" title="Tutup">×</button>
         </div>
       </div>
-      <div class="zoom-body" id="zoomBody"></div>
+      <div class="zoom-body custom-scrollbar" id="zoomBody"></div>
     </div>
   </div>
 
@@ -1681,7 +1734,6 @@
         const total = item.totalPages;
         const rawPerPage = item.size / Math.max(1, total);
 
-        // 1. Cek potensi kompresi gambar JPEG tertanam di dalam PDF
         const jpegStreams = getEligibleJpegImageStreams(srcPdf);
         let estSavedRatioJernih = 0;
         let estSavedRatioRingkas = 0;
@@ -1710,7 +1762,6 @@
           estSavedRatioRingkas = Math.min(0.90, ringkasSavedTotal / Math.max(1, item.size));
         }
 
-        // 2. Uji sampel 3 halaman untuk melihat apakah render halaman lebih kecil atau tidak
         const sampleIndices = [...new Set([
           0,
           Math.floor((total - 1) / 2),
@@ -1883,7 +1934,7 @@
         pillEl.className = overLimit ? 'size-pill warn' : 'size-pill';
         pillEl.textContent = `~${formatSize(rawBytes)}`;
         subEl.textContent = overLimit
-          ? `Melebihi 2 MB (${pageCount} hal.). centang "Kompres cerdas" di bawah atau bagi rentang halaman.`
+          ? `Melebihi 2 MB (${pageCount} hal.) • centang "Kompres cerdas" di bawah atau bagi rentang halaman.`
           : `Ukuran asli tanpa ubah kualitas (${pageCount} halaman terpilih).`;
       }
     }
@@ -2099,10 +2150,13 @@
         chosenClass: 'sortable-chosen',
         filter: 'input, button',
         preventOnFilter: false,
+        delay: 180,
+        delayOnTouchOnly: true,
+        touchStartThreshold: 8,
         scroll: true,
         forceAutoscrollFallback: true,
-        scrollSensitivity: 90,
-        scrollSpeed: 18,
+        scrollSensitivity: 80,
+        scrollSpeed: 16,
         onEnd: (evt) => {
           if (evt.oldIndex !== evt.newIndex) {
             pushMainHistory();
@@ -2927,6 +2981,9 @@
           chosenClass: 'sortable-chosen',
           filter: 'button, input',
           preventOnFilter: false,
+          delay: 180,
+          delayOnTouchOnly: true,
+          touchStartThreshold: 8,
           scroll: true,
           forceAutoscrollFallback: true,
           scrollSensitivity: 85,
@@ -3129,7 +3186,7 @@
 
       const helperTip = document.getElementById('helperTip');
       helperTip.innerHTML = hasFiles
-        ? 'Geser baris untuk atur urutan file, atau klik <strong>Susun Semua Halaman</strong>.'
+        ? 'Tahan & geser untuk urutkan file, atau gunakan slide bar kanan untuk scroll.'
         : 'Daftar kosong. Klik <strong>Undo</strong> untuk mengembalikan file terakhir.';
 
       let totalActivePages = 0;
@@ -3181,7 +3238,7 @@
         li.innerHTML = `
           <div class="file-top">
             <div class="file-info">
-              <span class="drag-handle" title="Geser untuk ubah urutan">⋮⋮</span>
+              <span class="drag-handle" title="Tahan & geser untuk ubah urutan">⋮⋮</span>
               <input
                 type="number"
                 class="badge-input"
@@ -3315,7 +3372,6 @@
         const mergedPdf = await PDFDocument.create();
         const preset = isCompress ? getSelectedCompressPreset() : null;
 
-        // Muat setiap dokumen sekali dan kompres gambar tertanam jika mode kompres aktif
         const uniqueFileIds = [...new Set(entriesToMerge.map(e => e.fileId))];
         for (const fileId of uniqueFileIds) {
           const item = selectedFiles.find(f => f.id === fileId);
@@ -3353,7 +3409,6 @@
                 preset
               );
 
-              // Hanya gunakan versi gambar jika benar-benar lebih kecil dari halaman aslinya
               if (rendered.jpgBytes.byteLength + 1200 < origPageBytes) {
                 const jpgImage = await mergedPdf.embedJpg(rendered.jpgBytes);
                 const newPage = mergedPdf.addPage([rendered.widthPt, rendered.heightPt]);
@@ -3368,7 +3423,6 @@
             }
           }
 
-          // Salin halaman vektor asli (beserta gambar tertanam yang sudah dikompres)
           const [copiedPage] = await mergedPdf.copyPages(srcPdf, [entry.pageIndex]);
           if (entry.rotation && entry.rotation > 0) {
             const currentAngle = copiedPage.getRotation().angle || 0;
